@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Industrial Planner AI | Pensum UES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-purple: #4b0082;
+            --soft-purple: #7851a9;
+            --lila-light: #f3e5f5;
+            --lila-border: #e1bee7;
+            --accent-pink: #ff80ab;
+            --text-color: #2c3e50;
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f8f7ff;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+            min-height: 100vh;
+        }
+
+        .main-card {
+            width: 100%;
+            max-width: 850px;
+            background: var(--white);
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(120, 81, 169, 0.1);
+            padding: 40px;
+            border: 1px solid var(--lila-border);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Decoración estética */
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            background: var(--lila-light);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        header { position: relative; z-index: 1; text-align: center; margin-bottom: 35px; }
+        
+        h1 { color: var(--deep-purple); font-size: 2rem; margin-bottom: 5px; }
+        p { color: var(--soft-purple); font-size: 0.9rem; opacity: 0.8; }
+
+        .form-group { margin-bottom: 30px; position: relative; z-index: 1; }
+
+        label { 
+            display: block; 
+            font-weight: 700; 
+            margin-bottom: 12px; 
+            color: var(--soft-purple);
+            font-size: 0.95rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid var(--lila-border);
+            background: var(--white);
+            color: var(--deep-purple);
+            font-size: 1rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: var(--soft-purple);
+            box-shadow: 0 0 15px rgba(120, 81, 169, 0.2);
+        }
+
+        .ai-box {
+            background: #fafafa;
+            border-radius: 20px;
+            padding: 25px;
+            min-height: 200px;
+            border: 1px dashed var(--soft-purple);
+            position: relative;
+        }
+
+        .ai-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--soft-purple);
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .subject-result {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 18px;
+            border-radius: 18px;
+            border: 1px solid var(--lila-border);
+            animation: fadeIn 0.5s ease;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover { transform: translateY(-5px); border-color: var(--accent-pink); }
+
+        .card-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-ob { background: var(--lila-light); color: var(--deep-purple); }
+        .badge-op { background: var(--accent-pink); color: white; }
+
+        .cycle-info { color: var(--soft-purple); font-weight: 700; font-size: 0.8rem; }
+        .sub-name { font-weight: 700; color: #333; display: block; margin-bottom: 5px; }
+        .sub-code { font-size: 0.8rem; color: #999; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .typing::after { content: '|'; animation: blink 0.7s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Mobile adaptativo */
+        @media (max-width: 600px) {
+            .main-card { padding: 25px; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-card">
+    <header>
+        <h1>Industrial Insight 10</h1>
+        <p>Tu asistente inteligente para el Pensum de Ingeniería</p>
+    </header>
+
+    <div class="form-group">
+        <label>¿Qué materia has aprobado?</label>
+        <select id="subjectSelector">
+            <option value="">Selecciona una materia...</option>
+        </select>
+    </div>
+
+    <div class="ai-box">
+        <div class="ai-title">✨ <span id="aiStatus">Análisis de la IA</span></div>
+        <div id="aiExplanation" style="font-size: 0.9rem; line-height: 1.6; color: #555; margin-bottom: 15px;">
+            Selecciona una materia para proyectar tu camino académico.
+        </div>
+        <div id="resultContainer" class="subject-result"></div>
+    </div>
+</div>
+
+<script>
+    // Base de datos completa 10 ciclos - Ing. Industrial UES
+    const fullPensum = [
+        // CICLO 1
+        { id: 'DIT115', name: 'Dibujo Técnico I', uv: 3, ciclo: 1, tipo: 'Obligatoria', abre: ['DIT215'] },
+        { id: 'III115', name: 'Introducción a la Ingeniería Industrial', uv: 4, ciclo: 1, tipo: 'Obligatoria', abre: ['DIT215', 'LYA115', 'OFI115'] },
+        { id: 'IVI115', name: 'Investigación en Ingeniería', uv: 4, ciclo: 1, tipo: 'Obligatoria', abre: ['FIR115'] },
+        { id: 'MAT115', name: 'Matemática I', uv: 4, ciclo: 1, tipo: 'Obligatoria', abre: ['FIR115', 'MAT215'] },
+        { id: 'PYR115', name: 'Psicología y Relaciones Sociolaborales', uv: 4, ciclo: 1, tipo: 'Obligatoria', abre: ['RES115'] },
+        
+        // CICLO 2
+        { id: 'DIT215', name: 'Dibujo Técnico II', uv: 4, ciclo: 2, tipo: 'Obligatoria', abre: ['TIR115'] },
+        { id: 'FIR115', name: 'Física I', uv: 4, ciclo: 2, tipo: 'Obligatoria', abre: ['FIR215', 'SDS115'] },
+        { id: 'MAT215', name: 'Matemática II', uv: 4, ciclo: 2, tipo: 'Obligatoria', abre: ['FIR215', 'MAT315', 'SDS115'] },
+        { id: 'QTR115', name: 'Química Técnica', uv: 4, ciclo: 2, tipo: 'Obligatoria', abre: ['TIR115'] },
+        { id: 'RES115', name: 'Responsabilidad de la Ing. en la Economía y Sociedad', uv: 4, ciclo: 2, tipo: 'Obligatoria', abre: ['FAD115', 'FDE115'] },
+
+        // CICLO 3
+        { id: 'FIR215', name: 'Física II', uv: 4, ciclo: 3, tipo: 'Obligatoria', abre: ['DIN115', 'FIR315', 'MEF115'] },
+        { id: 'LYA115', name: 'Lógica y Algoritmos', uv: 4, ciclo: 3, tipo: 'Obligatoria', abre: ['PYE115'] },
+        { id: 'MAT315', name: 'Matemática III', uv: 4, ciclo: 3, tipo: 'Obligatoria', abre: ['FIR315', 'MAT415', 'FDE115', 'PYE115'] },
+        { id: 'OFI115', name: 'Ofimática y Software para Ing. Ind.', uv: 4, ciclo: 3, tipo: 'Obligatoria', abre: ['IEC115'] },
+        { id: 'SDS115', name: 'Sólidos Deformables', uv: 4, ciclo: 3, tipo: 'Obligatoria', abre: ['DIN115', 'TIR215'] },
+
+        // CICLO 4
+        { id: 'DIN115', name: 'Dinámica', uv: 4, ciclo: 4, tipo: 'Obligatoria', abre: ['EFE115'] },
+        { id: 'FIR315', name: 'Física III', uv: 4, ciclo: 4, tipo: 'Obligatoria', abre: ['EFE115'] },
+        { id: 'FAD115', name: 'Fundamentos de Administración', uv: 4, ciclo: 4, tipo: 'Obligatoria', abre: ['GCA115'] },
+        { id: 'MAT415', name: 'Matemática IV', uv: 4, ciclo: 4, tipo: 'Obligatoria', abre: ['MEF115'] },
+        { id: 'TIR115', name: 'Tecnología Industrial I', uv: 4, ciclo: 4, tipo: 'Obligatoria', abre: ['TIR215'] },
+
+        // CICLO 5
+        { id: 'EFE115', name: 'Eficiencia Energética', uv: 4, ciclo: 5, tipo: 'Obligatoria', abre: ['TIR315'] },
+        { id: 'FDE115', name: 'Fundamentos de Economía', uv: 4, ciclo: 5, tipo: 'Obligatoria', abre: ['IEC115'] },
+        { id: 'GIR115', name: 'Gestión Integral de Riesgos', uv: 4, ciclo: 5, tipo: 'Opcional', abre: [] },
+        { id: 'MEF115', name: 'Mecánica de los Fluidos', uv: 4, ciclo: 5, tipo: 'Obligatoria', abre: ['SSO115'] },
+        { id: 'PYE115', name: 'Probabilidad y Estadística', uv: 4, ciclo: 5, tipo: 'Obligatoria', abre: ['GCA115', 'IOP115'] },
+        { id: 'TIR215', name: 'Tecnología Industrial II', uv: 4, ciclo: 5, tipo: 'Obligatoria', abre: ['SSO115', 'TIR315'] },
+
+        // CICLO 6
+        { id: 'GCA115', name: 'Gestión de la Calidad', uv: 4, ciclo: 6, tipo: 'Obligatoria', abre: ['ADO115'] },
+        { id: 'IEC115', name: 'Ingeniería Económica', uv: 4, ciclo: 6, tipo: 'Obligatoria', abre: ['CIC115', 'IOP215'] },
+        { id: 'IOP115', name: 'Investigación de Operaciones I', uv: 4, ciclo: 6, tipo: 'Obligatoria', abre: ['IOP215'] },
+        { id: 'SSO115', name: 'Seguridad y Salud Ocupacional', uv: 4, ciclo: 6, tipo: 'Obligatoria', abre: ['GCH115'] },
+        { id: 'TIR315', name: 'Tecnología Industrial III', uv: 4, ciclo: 6, tipo: 'Obligatoria', abre: ['IMT115'] },
+
+        // CICLO 7
+        { id: 'AMI115', name: 'Administración del Mant. Industrial', uv: 4, ciclo: 7, tipo: 'Opcional', abre: [] },
+        { id: 'ADO115', name: 'Análisis y Diseño Organizacional', uv: 4, ciclo: 7, tipo: 'Obligatoria', abre: ['MER115'] },
+        { id: 'CIC115', name: 'Contabilidad y Costos', uv: 4, ciclo: 7, tipo: 'Obligatoria', abre: ['ADF115'] },
+        { id: 'GCH115', name: 'Gestión del Capital Humano', uv: 4, ciclo: 7, tipo: 'Obligatoria', abre: [] },
+        { id: 'IMT115', name: 'Ingeniería de Métodos', uv: 4, ciclo: 7, tipo: 'Obligatoria', abre: ['DIP115', 'GCS115', 'MMT115'] },
+        { id: 'IOP215', name: 'Investigación de Operaciones II', uv: 4, ciclo: 7, tipo: 'Obligatoria', abre: ['GCS115'] },
+
+        // CICLO 8
+        { id: 'ADF115', name: 'Administración Financiera', uv: 4, ciclo: 8, tipo: 'Obligatoria', abre: ['FEP115', 'PPR115'] },
+        { id: 'DIP115', name: 'Distribución en Planta', uv: 4, ciclo: 8, tipo: 'Obligatoria', abre: ['FEP115', 'GPR115'] },
+        { id: 'GCS115', name: 'Gestión de la Cadena de Suministros', uv: 4, ciclo: 8, tipo: 'Obligatoria', abre: ['GPR115'] },
+        { id: 'LOG115', name: 'Logística', uv: 4, ciclo: 8, tipo: 'Opcional', abre: [] },
+        { id: 'MMT115', name: 'Medida del Trabajo', uv: 4, ciclo: 8, tipo: 'Obligatoria', abre: [] },
+        { id: 'MER115', name: 'Mercadeo', uv: 4, ciclo: 8, tipo: 'Obligatoria', abre: ['FEP115', 'IDS115'] },
+
+        // CICLO 9
+        { id: 'FEP115', name: 'Formulación y Eval. de Proyectos', uv: 4, ciclo: 9, tipo: 'Obligatoria', abre: ['GIP115', 'GPT115', 'PTG115'] },
+        { id: 'GPR115', name: 'Gestión de la Producción', uv: 4, ciclo: 9, tipo: 'Obligatoria', abre: ['GEM115', 'PTG115'] },
+        { id: 'LPR115', name: 'Legislación Profesional', uv: 4, ciclo: 9, tipo: 'Obligatoria', abre: ['GEM115', 'PTG115'] },
+        { id: 'SGA115', name: 'Sist. de Gestión de Calidad', uv: 4, ciclo: 9, tipo: 'Opcional', abre: [] },
+
+        // CICLO 10
+        { id: 'GIP115', name: 'Gestión de Implementación Proyectos', uv: 4, ciclo: 10, tipo: 'Obligatoria', abre: [] },
+        { id: 'GPT115', name: 'Gestión de Capital de Trabajo', uv: 4, ciclo: 10, tipo: 'Opcional', abre: [] },
+        { id: 'GEM115', name: 'Gestión Empresarial', uv: 4, ciclo: 10, tipo: 'Obligatoria', abre: [] },
+        { id: 'IDS115', name: 'Ingeniería de Servicios', uv: 4, ciclo: 10, tipo: 'Opcional', abre: [] },
+        { id: 'PPR115', name: 'Presupuesto de Producción', uv: 4, ciclo: 10, tipo: 'Opcional', abre: [] },
+        { id: 'PTG115', name: 'Protocolo de Trabajo Graduación', uv: 3, ciclo: 10, tipo: 'Obligatoria', abre: [] }
+    ];
+
+    const selector = document.getElementById('subjectSelector');
+    const explanation = document.getElementById('aiExplanation');
+    const results = document.getElementById('resultContainer');
+    const status = document.getElementById('aiStatus');
+
+    // Inicializar selector
+    fullPensum.sort((a,b) => a.ciclo - b.ciclo).forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `[Ciclo ${s.ciclo}] ${s.id} - ${s.name}`;
+        selector.appendChild(opt);
+    });
+
+    selector.addEventListener('change', () => {
+        const val = selector.value;
+        if (!val) return;
+
+        const subject = fullPensum.find(s => s.id === val);
+        results.innerHTML = '';
+        status.textContent = 'IA Analizando...';
+        
+        // Efecto de pensamiento de IA
+        setTimeout(() => {
+            const unlocked = fullPensum.filter(s => subject.abre.includes(s.id));
+            const opcionalesCiclo = fullPensum.filter(s => s.ciclo === (subject.ciclo + 1) && s.tipo === 'Opcional');
+            
+            status.textContent = 'Análisis Completo';
+            
+            // Generar explicación intuitiva
+            let textoIA = `Has aprobado <b>${subject.name}</b>. Esta materia es fundamental porque `;
+            if(subject.abre.length > 0) {
+                textoIA += `desbloquea directamente <b>${subject.abre.length}</b> materias en los siguientes ciclos, permitiéndote avanzar en el área técnica de la carrera.`;
+            } else {
+                textoIA += `es una materia de especialización o terminal en su área. ¡Buen trabajo!`;
+            }
+            explanation.innerHTML = textoIA;
+
+            // Mostrar tarjetas de materias abiertas
+            unlocked.forEach(u => {
+                createCard(u, false);
+            });
+
+            // Sugerir opcionales del siguiente ciclo
+            opcionalesCiclo.forEach(o => {
+                createCard(o, true);
+            });
+
+            if(unlocked.length === 0 && opcionalesCiclo.length === 0) {
+                results.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #999;">No hay aperturas inmediatas registradas para esta materia.</div>';
+            }
+        }, 500);
+    });
+
+    function createCard(materia, isSuggestion) {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+            <div class="card-header">
+                <span class="cycle-info">Ciclo ${materia.ciclo}</span>
+                <span class="badge ${materia.tipo === 'Obligatoria' ? 'badge-ob' : 'badge-op'}">
+                    ${materia.tipo} ${isSuggestion ? '(Sugerencia)' : ''}
+                </span>
+            </div>
+            <span class="sub-name">${materia.name}</span>
+            <span class="sub-code">${materia.id} • ${materia.uv} UV</span>
+        `;
+        results.appendChild(div);
+    }
+</script>
+
+</body>
+</html>
